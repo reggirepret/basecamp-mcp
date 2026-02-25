@@ -193,6 +193,83 @@ export interface BasecampDocument {
   content: string;
 }
 
+export interface BasecampCardTable {
+  id: number;
+  status: string;
+  visible_to_clients: boolean;
+  created_at: string;
+  updated_at: string;
+  title: string;
+  inherits_status: boolean;
+  type: string;
+  url: string;
+  app_url: string;
+  bookmark_url: string;
+  subscription_url: string;
+  bucket: { id: number; name: string; type: string };
+  creator: { id: number; name: string; email_address: string; avatar_url: string };
+  lists: Array<{
+    id: number;
+    title: string;
+    type: string;
+    position: number;
+    color: string | null;
+    cards_count: number;
+    cards_url: string;
+  }>;
+}
+
+export interface BasecampCardTableColumn {
+  id: number;
+  status: string;
+  visible_to_clients: boolean;
+  created_at: string;
+  updated_at: string;
+  title: string;
+  inherits_status: boolean;
+  type: string;
+  url: string;
+  app_url: string;
+  bucket: { id: number; name: string; type: string };
+  creator: { id: number; name: string; email_address: string; avatar_url: string };
+  description: string;
+  color: string | null;
+  cards_count: number;
+  cards_url: string;
+}
+
+export interface BasecampCard {
+  id: number;
+  status: string;
+  visible_to_clients: boolean;
+  created_at: string;
+  updated_at: string;
+  title: string;
+  inherits_status: boolean;
+  type: string;
+  url: string;
+  app_url: string;
+  bookmark_url: string;
+  subscription_url: string;
+  comments_count: number;
+  comments_url: string;
+  parent: { id: number; title: string; type: string; url: string; app_url: string };
+  bucket: { id: number; name: string; type: string };
+  creator: { id: number; name: string; email_address: string; avatar_url: string };
+  content: string;
+  due_on: string | null;
+  assignees: Array<{ id: number; name: string; email_address: string; avatar_url: string }>;
+  completion_subscribers: Array<{ id: number; name: string }>;
+  completed: boolean;
+  position: number;
+  steps: Array<{
+    id: number;
+    title: string;
+    completed: boolean;
+    position: number;
+  }>;
+}
+
 export class BasecampClient {
   private oauth: BasecampOAuth;
   private accountId: string;
@@ -555,6 +632,110 @@ export class BasecampClient {
       "PUT",
       `/buckets/${projectId}/documents/${documentId}.json`,
       { title, content }
+    );
+  }
+
+  // Card Tables
+  async getCardTable(projectId: number, cardTableId: number): Promise<BasecampCardTable> {
+    return this.request<BasecampCardTable>(
+      "GET",
+      `/buckets/${projectId}/card_tables/${cardTableId}.json`
+    );
+  }
+
+  // Card Table Columns
+  async getCardTableColumn(projectId: number, columnId: number): Promise<BasecampCardTableColumn> {
+    return this.request<BasecampCardTableColumn>(
+      "GET",
+      `/buckets/${projectId}/card_tables/columns/${columnId}.json`
+    );
+  }
+
+  async createCardTableColumn(
+    projectId: number,
+    cardTableId: number,
+    title: string,
+    description?: string
+  ): Promise<BasecampCardTableColumn> {
+    return this.request<BasecampCardTableColumn>(
+      "POST",
+      `/buckets/${projectId}/card_tables/${cardTableId}/columns.json`,
+      { title, description }
+    );
+  }
+
+  async updateCardTableColumn(
+    projectId: number,
+    columnId: number,
+    title: string,
+    description?: string
+  ): Promise<BasecampCardTableColumn> {
+    return this.request<BasecampCardTableColumn>(
+      "PUT",
+      `/buckets/${projectId}/card_tables/columns/${columnId}.json`,
+      { title, description }
+    );
+  }
+
+  // Cards
+  async listCards(projectId: number, columnId: number): Promise<BasecampCard[]> {
+    return this.request<BasecampCard[]>(
+      "GET",
+      `/buckets/${projectId}/card_tables/lists/${columnId}/cards.json`
+    );
+  }
+
+  async getCard(projectId: number, cardId: number): Promise<BasecampCard> {
+    return this.request<BasecampCard>(
+      "GET",
+      `/buckets/${projectId}/card_tables/cards/${cardId}.json`
+    );
+  }
+
+  async createCard(
+    projectId: number,
+    columnId: number,
+    title: string,
+    options?: {
+      content?: string;
+      due_on?: string;
+      notify?: boolean;
+    }
+  ): Promise<BasecampCard> {
+    return this.request<BasecampCard>(
+      "POST",
+      `/buckets/${projectId}/card_tables/lists/${columnId}/cards.json`,
+      { title, ...options }
+    );
+  }
+
+  async updateCard(
+    projectId: number,
+    cardId: number,
+    options: {
+      title?: string;
+      content?: string;
+      due_on?: string;
+      assignee_ids?: number[];
+    }
+  ): Promise<BasecampCard> {
+    return this.request<BasecampCard>(
+      "PUT",
+      `/buckets/${projectId}/card_tables/cards/${cardId}.json`,
+      options
+    );
+  }
+
+  async moveCard(
+    projectId: number,
+    cardId: number,
+    columnId: number,
+    position?: number
+  ): Promise<void> {
+    await this.request<void>(
+      "POST",
+      `/buckets/${projectId}/card_tables/cards/${cardId}/moves.json`,
+      { column_id: columnId, position: position ?? 1 }
     );
   }
 }

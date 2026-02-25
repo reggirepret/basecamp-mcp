@@ -14,6 +14,7 @@ import { commentTools, handleCommentTool } from "./tools/comments.js";
 import { peopleTools, handlePeopleTool } from "./tools/people.js";
 import { scheduleTools, handleScheduleTool } from "./tools/schedules.js";
 import { documentTools, handleDocumentTool } from "./tools/documents.js";
+import { cardTableTools, handleCardTableTool } from "./tools/card_tables.js";
 
 const SERVER_NAME = "basecamp-mcp";
 const SERVER_VERSION = "1.0.0";
@@ -27,6 +28,7 @@ const allTools = [
   ...peopleTools,
   ...scheduleTools,
   ...documentTools,
+  ...cardTableTools,
 ];
 
 // Create tool name to handler mapping
@@ -37,6 +39,7 @@ const commentToolNames = new Set(commentTools.map((t) => t.name));
 const peopleToolNames = new Set(peopleTools.map((t) => t.name));
 const scheduleToolNames = new Set(scheduleTools.map((t) => t.name));
 const documentToolNames = new Set(documentTools.map((t) => t.name));
+const cardTableToolNames = new Set(cardTableTools.map((t) => t.name));
 
 async function main() {
   // Initialize Basecamp client (validates environment variables)
@@ -87,6 +90,8 @@ async function main() {
         result = await handleScheduleTool(client, name, args as Record<string, unknown>);
       } else if (documentToolNames.has(name)) {
         result = await handleDocumentTool(client, name, args as Record<string, unknown>);
+      } else if (cardTableToolNames.has(name)) {
+        result = await handleCardTableTool(client, name, args as Record<string, unknown>);
       } else {
         throw new Error(`Unknown tool: ${name}`);
       }
